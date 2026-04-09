@@ -177,7 +177,9 @@ def generate_launch_description():
                 'control_rate': 20.0,
                 'horizon_steps': 10,
                 'horizon_dt': 0.1,
+                'reference_speed': 1.0,
                 'path_sampling_resolution': 0.08,
+                'max_linear_speed': 1.0,
                 'minimum_reference_speed': 0.08,
             }
         ],

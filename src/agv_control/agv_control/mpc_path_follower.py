@@ -78,14 +78,14 @@ class MpcPathFollower(Node):
         self.declare_parameter('horizon_steps', 10)
         self.declare_parameter('horizon_dt', 0.1)
         self.declare_parameter('beam_width', 18)
-        self.declare_parameter('reference_speed', 0.30)
+        self.declare_parameter('reference_speed', 1.00)
         self.declare_parameter('minimum_reference_speed', 0.08)
         self.declare_parameter('goal_slowdown_distance', 0.80)
         self.declare_parameter('goal_tolerance', 0.12)
         self.declare_parameter('goal_heading_tolerance', 0.25)
         self.declare_parameter('path_sampling_resolution', 0.08)
         self.declare_parameter('min_linear_speed', 0.0)
-        self.declare_parameter('max_linear_speed', 0.45)
+        self.declare_parameter('max_linear_speed', 1.00)
         self.declare_parameter('max_angular_speed', 1.50)
         self.declare_parameter('max_linear_accel', 0.80)
         self.declare_parameter('max_angular_accel', 2.50)
@@ -304,7 +304,8 @@ class MpcPathFollower(Node):
         if distance_to_goal > self.goal_tolerance:
             target_speed = max(target_speed, self.minimum_reference_speed)
 
-        step_distance = max(target_speed * self.horizon_dt, 0.05)
+        # Keep reference spacing tied to target speed (ds = v_ref * dt).
+        step_distance = max(target_speed * self.horizon_dt, 1e-3)
         references: List[Pose2D] = []
         final_progress = self.path_distances[-1]
         for step in range(1, self.horizon_steps + 1):
