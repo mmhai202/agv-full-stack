@@ -19,12 +19,11 @@ setup(
     zip_safe=True,
     maintainer='hai',
     maintainer_email='hai372002@gmail.com',
-    description='Basic differential-drive control for the AGV.',
+    description='Teleoperation and MPC path tracking nodes for the AGV.',
     license='Apache License 2.0',
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'diff_drive_controller = agv_control.diff_drive_controller:main',
             'keyboard_teleop = agv_control.keyboard_teleop:main',
             'mpc_path_follower = agv_control.mpc_path_follower:main',
         ],

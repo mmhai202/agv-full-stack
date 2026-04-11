@@ -1,3 +1,5 @@
+"""Keyboard teleoperation node for manual AGV driving in a terminal."""
+
 import os
 import select
 import sys
@@ -82,7 +84,7 @@ class KeyboardTeleop(Node):
                     self.input_buffer = self.input_buffer[3:]
                     continue
 
-                # Unknown escape sequence: drop ESC and continue parsing.
+                # Ignore incomplete or unsupported escape sequences.
                 self.input_buffer = self.input_buffer[1:]
                 continue
 
@@ -101,16 +103,16 @@ class KeyboardTeleop(Node):
     def _apply_key(self, key):
         now = self.get_clock().now()
 
-        if key == '\x1b[A':  # Up
+        if key == '\x1b[A':  # Up arrow
             self.linear_intent = 1.0
             self.last_linear_key_time = now
-        elif key == '\x1b[B':  # Down
+        elif key == '\x1b[B':  # Down arrow
             self.linear_intent = -1.0
             self.last_linear_key_time = now
-        elif key == '\x1b[D':  # Left
+        elif key == '\x1b[D':  # Left arrow
             self.angular_intent = 1.0
             self.last_angular_key_time = now
-        elif key == '\x1b[C':  # Right
+        elif key == '\x1b[C':  # Right arrow
             self.angular_intent = -1.0
             self.last_angular_key_time = now
         elif key in (' ', 's'):
@@ -118,9 +120,9 @@ class KeyboardTeleop(Node):
             self.angular_intent = 0.0
             self.linear = 0.0
             self.angular = 0.0
-        elif key in ('q', '\x03'):  # 'q' or Ctrl+C
+        elif key in ('q', '\x03'):  # q or Ctrl+C
             self.get_logger().info('Quit requested. Stopping teleop.')
-            # Raise exception to safely break rclpy.spin() and trigger finally block
+            # Exit through the shared shutdown path in main().
             raise KeyboardInterrupt
 
     def _update_intents_from_timeout(self):
@@ -158,15 +160,15 @@ class KeyboardTeleop(Node):
         self.cmd_vel_pub.publish(msg)
 
     def _on_timer(self):
-        # 1. Read all pending keys
+        # Read every pending key event before updating the command state.
         self._read_input_buffer()
         for key in self._drain_keys():
             self._apply_key(key)
 
-        # 2. Auto-release intent if key repeat stops (key released)
+        # Clear the driving intent when key-repeat stops.
         self._update_intents_from_timeout()
 
-        # 3. Update speed and publish
+        # Smooth the command and publish it at a fixed rate.
         self._update_smoothed_cmd()
         self._publish_cmd_vel()
 

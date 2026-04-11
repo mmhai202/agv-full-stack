@@ -1,6 +1,6 @@
 # DEPENDENCIES
 
-This file lists what must be installed to build and run the current AGV stack.
+This file lists the external packages required to build and run the current AGV stack.
 
 ## Workspace Packages
 
@@ -43,7 +43,7 @@ sudo apt-get install -y \
 
 ## Additional Runtime Packages
 
-Install the extra packages used by simulation, mapping, localization, and map serving:
+Install the extra ROS packages used by simulation, SLAM, localization, and map serving:
 
 ```bash
 sudo apt-get update
@@ -77,7 +77,6 @@ Used by `agv_control`:
 - `rclpy`
 - `geometry_msgs`
 - `nav_msgs`
-- `sensor_msgs`
 - `tf2_ros`
 
 Used by `agv_planning`:
@@ -85,6 +84,7 @@ Used by `agv_planning`:
 - `rclpy`
 - `geometry_msgs`
 - `nav_msgs`
+- `sensor_msgs`
 - `tf2_ros`
 
 ## Build
@@ -97,6 +97,8 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
+The generated `build/`, `install/`, and `log/` folders can be removed safely before a clean rebuild.
+
 If the environment cannot write to `~/.ros/log`, export:
 
 ```bash
@@ -108,7 +110,7 @@ export ROS_LOG_DIR=/tmp/roslog
 Mapping:
 
 ```bash
-ros2 launch agv_main system.launch.py mode:=mapping use_mpc:=false
+ros2 launch agv_main system.launch.py mode:=mapping use_planning:=false use_mpc:=false
 ```
 
 Localization + planning + MPC:
@@ -147,3 +149,4 @@ ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGrap
 
 - If the terminal cannot find `agv_main`, run `source $HOME/agv-full-stack/install/setup.bash` again after build.
 - Use `ros2 run agv_control keyboard_teleop` only when `use_mpc:=false`.
+- Gazebo publishes `/odom` and the odometry TF through the plugins embedded in `agv_description/urdf/robot.urdf.xacro`.

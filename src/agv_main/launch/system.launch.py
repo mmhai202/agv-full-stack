@@ -1,3 +1,5 @@
+"""Launch the end-to-end AGV simulation, SLAM, planning, and control stack."""
+
 import os
 
 from ament_index_python.packages import get_package_share_directory
@@ -68,7 +70,7 @@ def generate_launch_description():
     use_mpc_arg = DeclareLaunchArgument(
         'use_mpc',
         default_value='true',
-        description='Run the MPC path follower on /planned_path.',
+        description='Run the MPC path follower on /local_path.',
     )
     use_planning_arg = DeclareLaunchArgument(
         'use_planning',
@@ -162,6 +164,16 @@ def generate_launch_description():
         output='screen',
     )
 
+    # Global planning consumes the saved static map in localization mode and the
+    # live SLAM map in mapping mode.
+    planning_map_topic = PythonExpression(
+        [
+            "'/saved_map' if '",
+            LaunchConfiguration('mode'),
+            "' == 'localization' else '/map'",
+        ]
+    )
+
     mpc_path_follower_node = Node(
         package='agv_control',
         executable='mpc_path_follower',
@@ -169,7 +181,7 @@ def generate_launch_description():
         parameters=[
             {
                 'use_sim_time': True,
-                'path_topic': '/planned_path',
+                'path_topic': '/local_path',
                 'cmd_vel_topic': '/cmd_vel',
                 'odom_topic': '/odom',
                 'predicted_path_topic': '/mpc_predicted_path',
@@ -187,12 +199,43 @@ def generate_launch_description():
         output='screen',
     )
 
-    planning_map_topic = PythonExpression(
-        [
-            "'/saved_map' if '",
-            LaunchConfiguration('mode'),
-            "' == 'localization' else '/map'",
-        ]
+    local_path_planner_node = Node(
+        package='agv_planning',
+        executable='local_path_planner',
+        name='local_path_planner',
+        parameters=[
+            {
+                'use_sim_time': True,
+                'global_path_topic': '/planned_path',
+                'local_path_topic': '/local_path',
+                'local_replan_topic': '/local_replan_path',
+                'map_topic': planning_map_topic,
+                'scan_topic': '/scan',
+                'robot_frame': 'base_footprint',
+                'planning_rate': 12.0,
+                'path_sampling_resolution': 0.08,
+                'occupied_threshold': 65,
+                'allow_unknown': False,
+                'robot_radius': 0.30,
+                'safety_margin': 0.05,
+                'dynamic_obstacle_inflation': 0.35,
+                'dynamic_obstacle_range': 4.0,
+                'blocking_lookahead_distance': 2.50,
+                'blocking_sample_step': 0.10,
+                'local_submap_margin': 1.00,
+                'rejoin_search_distance': 4.00,
+                'rejoin_min_offset': 0.70,
+                'rejoin_step': 0.20,
+                'rejoin_clearance_distance': 0.40,
+                'active_plan_refresh_distance': 0.60,
+                'clear_start_radius': 0.20,
+                'block_confirm_frames': 2,
+                'clear_confirm_frames': 2,
+                'active_replan_block_confirm_frames': 2,
+            }
+        ],
+        condition=IfCondition(LaunchConfiguration('use_planning')),
+        output='screen',
     )
 
     astar_planner_node = Node(
@@ -258,6 +301,8 @@ def generate_launch_description():
         output='screen',
     )
 
+    # Activate the saved-map server automatically so RViz and the planners can
+    # consume the localization map without any manual lifecycle commands.
     configure_saved_map_server = RegisterEventHandler(
         OnProcessStart(
             target_action=saved_map_server_node,
@@ -321,6 +366,7 @@ def generate_launch_description():
             spawn_entity_node,
             mpc_path_follower_node,
             astar_planner_node,
+            local_path_planner_node,
             slam_toolbox_mapping_node,
             slam_toolbox_localization_node,
             saved_map_server_node,

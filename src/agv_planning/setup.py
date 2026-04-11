@@ -19,12 +19,13 @@ setup(
     zip_safe=True,
     maintainer='hai',
     maintainer_email='hai372002@gmail.com',
-    description='A* path planning for the AGV.',
+    description='Global and local A* path planning for the AGV.',
     license='Apache License 2.0',
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
             'astar_planner = agv_planning.astar_planner:main',
+            'local_path_planner = agv_planning.local_path_planner:main',
         ],
     },
 )

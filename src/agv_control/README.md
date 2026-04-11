@@ -1,10 +1,11 @@
 # agv_control
 
-`agv_control` contains the robot control nodes:
+`agv_control` contains the operator control and path-tracking nodes used by the AGV stack:
 
-- `diff_drive_controller`
 - `keyboard_teleop`
 - `mpc_path_follower`
+
+Gazebo publishes the simulated wheel odometry, TF, and joint states through the plugins declared in `agv_description/urdf/robot.urdf.xacro`, so this package no longer carries a custom differential-drive controller.
 
 System orchestration is owned by `agv_main`.
 
@@ -30,11 +31,13 @@ Controls:
 
 ## MPC Path Follower
 
-`mpc_path_follower` follows `/planned_path` and publishes `/cmd_vel`.
+`mpc_path_follower` publishes `/cmd_vel` from a path and the current robot state.
 
-- uses the robot pose from TF and current body velocity from `/odom`
-- optimizes a short prediction horizon with costs for trajectory tracking, heading alignment, smoothness, and control effort
-- publishes its predicted horizon on `/mpc_predicted_path`
+- In the full system launch, `agv_main` configures it to follow `/local_path`.
+- When run standalone, its default input path topic is `/planned_path`.
+- It uses the robot pose from TF and current body velocity from `/odom`.
+- It optimizes a short prediction horizon with costs for trajectory tracking, heading alignment, smoothness, and control effort.
+- It publishes its predicted horizon on `/mpc_predicted_path`.
 
 Run with the full system:
 
@@ -47,7 +50,7 @@ Run standalone:
 ```bash
 source /opt/ros/humble/setup.bash
 source $HOME/agv-full-stack/install/setup.bash
-ros2 run agv_control mpc_path_follower
+ros2 run agv_control mpc_path_follower --ros-args -p path_topic:=/local_path
 ```
 
 Important: avoid running keyboard teleop and MPC at the same time, because both can publish to `/cmd_vel`.

@@ -1,10 +1,10 @@
 # agv-full-stack
 
-AGV simulation workspace with a complete navigation stack:
+ROS 2 Humble workspace for an AGV simulation stack with SLAM, global planning, local replanning, and MPC tracking.
 
 - `agv_description`: robot description assets (URDF/Xacro)
 - `agv_control`: keyboard teleop and MPC path tracking
-- `agv_planning`: A* path planning on OccupancyGrid maps
+- `agv_planning`: global A* planning and local scan-based replanning
 - `agv_slam`: SLAM assets (world, RViz config, slam_toolbox config)
 - `agv_main`: main orchestration package
 
@@ -13,6 +13,7 @@ Current end-to-end pipeline:
 - Gazebo simulation
 - `slam_toolbox` mapping/localization
 - A* global planning on `/planned_path`
+- local A* obstacle bypass on `/local_path` with `/local_replan_path` debug output
 - MPC tracking on `/cmd_vel`
 
 ## Build
@@ -26,6 +27,8 @@ source /opt/ros/humble/setup.bash
 colcon build --symlink-install
 source install/setup.bash
 ```
+
+Generated workspace folders such as `build/`, `install/`, and `log/` are disposable and are intentionally ignored by Git.
 
 If your environment cannot write to `~/.ros/log`, export:
 
@@ -41,22 +44,22 @@ Full localization + planning + MPC:
 ros2 launch agv_main system.launch.py mode:=localization
 ```
 
-Localization + planning only:
-
-```bash
-ros2 launch agv_main system.launch.py mode:=localization use_planning:=false
-```
-
-Localization + planner only, no MPC:
+Localization + planning, without MPC:
 
 ```bash
 ros2 launch agv_main system.launch.py mode:=localization use_mpc:=false
 ```
 
+Localization only, without planning or MPC:
+
+```bash
+ros2 launch agv_main system.launch.py mode:=localization use_planning:=false use_mpc:=false
+```
+
 Mapping only:
 
 ```bash
-ros2 launch agv_main system.launch.py mode:=mapping use_mpc:=false
+ros2 launch agv_main system.launch.py mode:=mapping use_planning:=false use_mpc:=false
 ```
 
 Explicit localization inputs:
@@ -73,7 +76,7 @@ ros2 launch agv_main system.launch.py \
 ### 1. Create map
 
 ```bash
-ros2 launch agv_main system.launch.py mode:=mapping use_mpc:=false
+ros2 launch agv_main system.launch.py mode:=mapping use_planning:=false use_mpc:=false
 ```
 
 In another terminal, drive manually:
@@ -102,9 +105,10 @@ In RViz:
 - use `SetGoal` / `2D Goal Pose`
 - click on the map to send a goal on `/goal_pose`
 - A* publishes `/planned_path`
-- MPC follows that path and drives the robot
+- local planning treats the current `/scan` as the local safety truth and replans a local A* bypass when a scanned obstacle blocks `/planned_path`
+- MPC follows `/local_path` and drives the robot
 
-![Demo](./images/image.png)
+![Demo](./images/local_planning.png)
 
 ### 3. Manual localization only
 
@@ -122,6 +126,8 @@ ros2 topic echo /odom
 ros2 topic echo /map
 ros2 topic echo /saved_map --once
 ros2 topic echo /planned_path --once
+ros2 topic echo /local_path --once
+ros2 topic echo /local_replan_path --once
 ros2 topic echo /mpc_predicted_path --once
 ros2 node list
 ros2 node info /slam_toolbox
@@ -136,6 +142,7 @@ ros2 lifecycle get /saved_map_server
 - `base_footprint` is the controller base frame.
 - `base_link` carries geometry and sensors.
 - The lidar scan topic is `/scan`.
+- Gazebo publishes `/odom`, odometry TF, and joint states through the robot plugins defined in the Xacro file.
 - In localization mode, RViz shows both `/saved_map` and live `/map`.
 - If `ros2 launch agv_main ...` reports `Package 'agv_main' not found`, source `install/setup.bash` in that terminal.
 

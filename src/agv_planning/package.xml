@@ -2,7 +2,7 @@
 <package format="3">
   <name>agv_planning</name>
   <version>0.0.1</version>
-  <description>A* path planning for the AGV on OccupancyGrid maps.</description>
+  <description>Global and local A* path planning for the AGV on OccupancyGrid maps.</description>
 
   <maintainer email="hai372002@gmail.com">hai</maintainer>
   <license>Apache-2.0</license>
@@ -12,6 +12,7 @@
   <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>nav_msgs</exec_depend>
   <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>tf2_ros</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
