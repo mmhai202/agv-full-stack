@@ -21,7 +21,7 @@ setup(
     maintainer_email='hai372002@gmail.com',
     description='Global and local A* path planning for the AGV.',
     license='Apache License 2.0',
-    tests_require=['pytest'],
+    extras_require={'test': ['pytest']},
     entry_points={
         'console_scripts': [
             'astar_planner = agv_planning.astar_planner:main',

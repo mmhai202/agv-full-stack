@@ -25,7 +25,7 @@ setup(
     maintainer_email='hai372002@gmail.com',
     description='AGV robot description package (URDF/Xacro assets).',
     license='Apache License 2.0',
-    tests_require=['pytest'],
+    extras_require={'test': ['pytest']},
     entry_points={
         'console_scripts': [],
     },

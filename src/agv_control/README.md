@@ -14,9 +14,10 @@ System orchestration is owned by `agv_main`.
 Run in a second terminal while the system is running:
 
 ```bash
-source /opt/ros/humble/setup.bash
-source $HOME/agv-full-stack/install/setup.bash
-ros2 run agv_control keyboard_teleop
+source scripts/setup.sh
+agv_activate_conda
+agv_source_workspace
+./scripts/run.sh --teleop
 ```
 
 Use teleop only when MPC is disabled, otherwise both nodes will try to publish `/cmd_vel`.
@@ -48,8 +49,9 @@ ros2 launch agv_main system.launch.py mode:=localization
 Run standalone:
 
 ```bash
-source /opt/ros/humble/setup.bash
-source $HOME/agv-full-stack/install/setup.bash
+source scripts/setup.sh
+agv_activate_conda
+agv_source_workspace
 ros2 run agv_control mpc_path_follower --ros-args -p path_topic:=/local_path
 ```
 

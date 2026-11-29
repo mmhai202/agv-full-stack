@@ -28,6 +28,6 @@ setup(
     maintainer_email='hai372002@gmail.com',
     description='SLAM assets package (world, RViz, and slam_toolbox config).',
     license='Apache License 2.0',
-    tests_require=['pytest'],
+    extras_require={'test': ['pytest']},
     entry_points={'console_scripts': []},
 )

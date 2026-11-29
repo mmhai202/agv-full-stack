@@ -6,6 +6,7 @@ from typing import List, Optional, Sequence, Tuple
 import rclpy
 from geometry_msgs.msg import PoseStamped, Quaternion, Twist
 from nav_msgs.msg import Odometry, Path
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.time import Time
 from tf2_ros import Buffer, TransformException, TransformListener
@@ -549,10 +550,13 @@ def main(args=None) -> None:
     node = MpcPathFollower()
     try:
         rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
     finally:
-        node._publish_cmd_vel(0.0, 0.0)
+        if rclpy.ok():
+            node._publish_cmd_vel(0.0, 0.0)
         node.destroy_node()
-        rclpy.shutdown()
+        rclpy.try_shutdown()
 
 
 if __name__ == '__main__':

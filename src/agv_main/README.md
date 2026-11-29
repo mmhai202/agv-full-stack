@@ -34,8 +34,8 @@ ros2 launch agv_main system.launch.py mode:=localization
 
 What happens in localization mode:
 
-- `slam_toolbox` loads `$HOME/agv-full-stack/src/agv_slam/maps/slam_posegraph`
-- `saved_map_server` publishes `/saved_map` from `$HOME/agv-full-stack/src/agv_slam/maps/slam_map.yaml`
+- `slam_toolbox` loads `<agv_slam package share>/maps/slam_posegraph`
+- `saved_map_server` publishes `/saved_map` from `<agv_slam package share>/maps/slam_map.yaml`
 - RViz overlays `SavedMap` and the live `/map` topic for comparison
 - `agv_planning` runs A* on `/saved_map` in localization mode and publishes `/planned_path`
 - `agv_planning/local_path_planner` uses `/scan` as the local safety truth and reruns local A* on a submap when `/planned_path` or its safety corridor is blocked

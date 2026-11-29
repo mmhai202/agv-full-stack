@@ -21,7 +21,7 @@ setup(
     maintainer_email='hai372002@gmail.com',
     description='Teleoperation and MPC path tracking nodes for the AGV.',
     license='Apache License 2.0',
-    tests_require=['pytest'],
+    extras_require={'test': ['pytest']},
     entry_points={
         'console_scripts': [
             'keyboard_teleop = agv_control.keyboard_teleop:main',

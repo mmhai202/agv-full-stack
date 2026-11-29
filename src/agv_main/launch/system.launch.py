@@ -1,6 +1,7 @@
 """Launch the end-to-end AGV simulation, SLAM, planning, and control stack."""
 
 import os
+from typing import List
 
 from ament_index_python.packages import get_package_share_directory
 from launch.events import matches_action
@@ -133,7 +134,10 @@ def generate_launch_description():
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(gazebo_launch_path),
-        launch_arguments={'world': LaunchConfiguration('world')}.items(),
+        launch_arguments={
+            'world': LaunchConfiguration('world'),
+            'gui': LaunchConfiguration('gui'),
+        }.items(),
     )
 
     robot_state_publisher_node = Node(
@@ -278,6 +282,13 @@ def generate_launch_description():
             {
                 'use_sim_time': True,
                 'map_file_name': LaunchConfiguration('serialized_map_path'),
+                'map_start_pose': ParameterValue(
+                    [
+                        '[', LaunchConfiguration('x_pose'), ', ',
+                        LaunchConfiguration('y_pose'), ', ', LaunchConfiguration('yaw'), ']',
+                    ],
+                    value_type=List[float],
+                ),
             },
         ],
         condition=LaunchConfigurationEquals('mode', 'localization'),
@@ -347,6 +358,7 @@ def generate_launch_description():
 
     return LaunchDescription(
         [
+            DeclareLaunchArgument('gui', default_value='true', description='Show Gazebo GUI.'),
             world_arg,
             model_arg,
             mode_arg,

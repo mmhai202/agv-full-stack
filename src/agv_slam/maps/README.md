@@ -1,19 +1,38 @@
-# agv_slam/maps
+# Maps
 
-Store SLAM map artifacts here.
+- `slam_map.yaml` + `slam_map.pgm`: occupancy map for global planning and RViz.
+- `slam_posegraph.posegraph` + `slam_posegraph.data`: pose graph for localization.
 
-Current project files:
-
-- `slam_map.yaml` + `slam_map.pgm`: saved occupancy map used for visualization and future planning
-- `slam_posegraph.posegraph` + `slam_posegraph.data`: serialized `slam_toolbox` pose graph used by localization mode
-
-Launch usage:
+The system launch loads these files from the installed `agv_slam` package.
+To create a replacement map, run from the workspace root:
 
 ```bash
-ros2 launch agv_main system.launch.py mode:=localization
+./scripts/run.sh --mapping
 ```
 
-The launch file defaults to:
+In another terminal:
 
-- serialized pose graph base path: `$HOME/agv-full-stack/src/agv_slam/maps/slam_posegraph`
-- occupancy map yaml: `$HOME/agv-full-stack/src/agv_slam/maps/slam_map.yaml`
+```bash
+./scripts/run.sh --teleop
+```
+
+After exploring, quit teleop and save both map formats in that terminal:
+
+```bash
+source scripts/setup.sh
+agv_activate_conda
+agv_source_workspace
+ros2 service call /slam_toolbox/save_map slam_toolbox/srv/SaveMap \
+  "{name: {data: '$PWD/src/agv_slam/maps/slam_map'}}"
+ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGraph \
+  "{filename: '$PWD/src/agv_slam/maps/slam_posegraph'}"
+./scripts/clean_ws.sh --stop-only
+./scripts/build.sh
+./scripts/run.sh
+```
+
+Custom map inputs:
+
+```bash
+./scripts/run.sh serialized_map_path:=/path/to/slam_posegraph saved_map_yaml:=/path/to/slam_map.yaml
+```
